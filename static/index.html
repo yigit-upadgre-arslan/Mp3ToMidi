@@ -1,0 +1,1162 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Stem-to-MIDI Studio — Frutiger Aero Liquid Glass</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/vendor/tone.js"></script>
+</head>
+<body>
+  <!-- Optical SVG Refraction Filter for Liquid Glass -->
+  <svg class="svg-optical-filters" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none;">
+    <defs>
+      <filter id="liquid-refraction" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.012 0.016" numOctaves="2" seed="5" result="fluidNoise" />
+        <feGaussianBlur in="fluidNoise" stdDeviation="2" result="smoothNoise" />
+        <feDisplacementMap in="SourceGraphic" in2="smoothNoise" scale="6" xChannelSelector="R" yChannelSelector="G" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Frutiger Paradise Scenic Sky, Sunburst, Rolling Green Hills & Floating Water Bubbles -->
+  <div class="aero-bg-decor" aria-hidden="true">
+    <div class="aero-sunburst"></div>
+    <div class="aero-cloud cloud-1"></div>
+    <div class="aero-cloud cloud-2"></div>
+    <div class="aero-hill hill-back"></div>
+    <div class="aero-hill hill-front"></div>
+    <div class="aero-bubble b-1"></div>
+    <div class="aero-bubble b-2"></div>
+    <div class="aero-bubble b-3"></div>
+    <div class="aero-bubble b-4"></div>
+    <div class="aero-bubble b-5"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Global Error / Info Banner -->
+    <div id="alertBanner" class="alert-banner hidden">
+      <span id="alertText"></span>
+      <button id="alertCloseBtn" class="alert-close" title="Kapat">✕</button>
+    </div>
+
+    <!-- ====================================================================
+         1. ANA MENÜ (HOME / HUB EKRANI) — İlk Açılış Ekranı
+         ==================================================================== -->
+    <section id="screen-hub" class="app-screen active-screen">
+      <div class="hub-container">
+        <!-- Top Brand Header on Hub -->
+        <header class="hub-header aero-glass">
+          <div class="brand">
+            <div class="brand-logo aero-gel-orb">🫧</div>
+            <div>
+              <h1>
+                Stem-to-MIDI Studio
+                <span class="phase-badge">Frutiger Aero Edition</span>
+                <span id="updatingIndicator" class="updating-pill hidden">⏳ Hesaplanıyor...</span>
+              </h1>
+              <p class="subtitle">Sesi Notalara Dönüştür · Akor &amp; Kulak Eğitimi · FL Studio Ses Tasarımı</p>
+            </div>
+          </div>
+
+          <div class="hub-header-right">
+            <div id="statusBadge" class="status-badge idle">Ses dosyası bekleniyor</div>
+          </div>
+        </header>
+
+        <!-- Guided Workflow Banner (Shows current step & quick continue CTA) -->
+        <div class="hub-flow-banner aero-glass" id="hubFlowBanner">
+          <div class="hub-flow-info">
+            <span class="flow-step-pill" id="hubFlowBadge">Adım 1 / 3</span>
+            <span id="hubFlowText">Başlamak için <strong>Ses Yükle</strong> bölümünden bir WAV veya MP3 dosyası seçin.</span>
+          </div>
+          <button type="button" id="hubPrimaryCtaBtn" class="btn-primary aero-gel-btn-green" data-go-screen="upload">
+            ▶ Başla: Ses Yükle
+          </button>
+        </div>
+
+        <!-- 6 Equal-Sized Main Menu Hub Cards (Grid) -->
+        <div class="hub-grid" role="navigation" aria-label="Ana Menü Bölümleri">
+          <!-- 1. Ses Yükle -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="upload">
+            <div class="hub-card-orb orb-green">📂</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">1. Adım</span>
+              <h2>Ses Yükle</h2>
+              <p>WAV veya MP3 ses dosyanızı seçin ve enstrüman türünü belirleyin.</p>
+            </div>
+          </button>
+
+          <!-- 2. MIDI Stüdyo -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="studio">
+            <div class="hub-card-orb orb-blue">🎹</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">2. Adım</span>
+              <h2>MIDI Stüdyo</h2>
+              <p>Notaları Piano Roll'da temizleyin, synth katmanlarını ve ritmi düzenleyin.</p>
+            </div>
+          </button>
+
+          <!-- 3. Dışa Aktar -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="export">
+            <div class="hub-card-orb orb-cyan">💾</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">3. Adım</span>
+              <h2>Dışa Aktar</h2>
+              <p>MIDI dosyasını indirin, FL Studio'ya sürükleyin veya klasöre kaydedin.</p>
+            </div>
+          </button>
+
+          <!-- 4. Akor & Kulak -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="trainer">
+            <div class="hub-card-orb orb-amber">🎓</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">Eğitim</span>
+              <h2>Akor &amp; Kulak</h2>
+              <p>Akorları ve notaları hem kulaktan dinleyerek hem Piano Roll'da öğrenin.</p>
+            </div>
+          </button>
+
+          <!-- 5. Ses Rehberi -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="guide">
+            <div class="hub-card-orb orb-purple">🎛️</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">Rehber (<span id="guideCardCount">0</span>)</span>
+              <h2>Ses Rehberi</h2>
+              <p>FL Studio'da aynı sesi üretmek için eklenti ve ADSR ayarlarını görün.</p>
+            </div>
+          </button>
+
+          <!-- 6. Ayarlar -->
+          <button type="button" class="hub-card aero-glass" data-go-screen="settings">
+            <div class="hub-card-orb orb-silver">⚙️</div>
+            <div class="hub-card-body">
+              <span class="hub-step-tag">Yapılandırma</span>
+              <h2>Ayarlar</h2>
+              <p>Gelişmiş algılama eşiklerini, davul haritasını ve temayı özelleştirin.</p>
+            </div>
+          </button>
+        </div>
+
+        <!-- Bottom Hub Footer (Settings, Theme Toggle & About) -->
+        <footer class="hub-footer aero-glass">
+          <div class="hub-footer-left">
+            <span>🫧 <strong>Stem-to-MIDI Studio</strong> · %100 Yerel &amp; Çevrimdışı Çalışır</span>
+          </div>
+          <div class="hub-footer-links">
+            <button type="button" class="hub-link-btn" id="themeToggleBtn" title="Açık Frutiger Paradise ve Koyu Aero Gece teması arasında geçiş yap">
+              🌓 Tema Değiştir (Açık / Koyu)
+            </button>
+            <button type="button" class="hub-link-btn" data-go-screen="settings">⚙️ Ayarlar</button>
+            <button type="button" class="hub-link-btn" id="aboutModalBtn" data-go-screen="about">ℹ️ Hakkında &amp; Kısayollar</button>
+          </div>
+        </footer>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         ALT EKRANLAR ÇERÇEVESİ (SOLDA SABİT SIDEBAR + SAĞDA AKTİF BÖLÜM)
+         Not: Ana Menüde (#screen-hub) bu çerçeve ve sidebar KESİNLİKLE görünmez!
+         ==================================================================== -->
+    <div id="subscreenLayout" class="subscreen-layout hidden">
+      <!-- Sol Frutiger Paradise Cam Sidebar (Sadece alt menülere girildiğinde görünür) -->
+      <aside id="subscreenSidebar" class="subscreen-nav-sidebar aero-glass" aria-label="Bölümler Menüsü">
+        <!-- Üst: Ana Menüye Dön -->
+        <button type="button" class="sidebar-hub-btn aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+
+        <div class="sidebar-section-label">BÖLÜMLER</div>
+
+        <!-- Orta: Diğer Tüm Menüler -->
+        <nav class="sidebar-nav-list">
+          <button type="button" class="sidebar-nav-item" data-go-screen="upload" data-nav-item="upload">
+            <span class="snav-orb orb-green">📂</span>
+            <span class="snav-text">
+              <strong>Ses Yükle</strong>
+              <small>1. Adım · Girdi</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-go-screen="studio" data-nav-item="studio">
+            <span class="snav-orb orb-blue">🎹</span>
+            <span class="snav-text">
+              <strong>MIDI Stüdyo</strong>
+              <small>2. Adım · Düzenle</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-go-screen="export" data-nav-item="export">
+            <span class="snav-orb orb-cyan">💾</span>
+            <span class="snav-text">
+              <strong>Dışa Aktar</strong>
+              <small>3. Adım · Kaydet</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-go-screen="trainer" data-nav-item="trainer">
+            <span class="snav-orb orb-amber">🎓</span>
+            <span class="snav-text">
+              <strong>Akor &amp; Kulak</strong>
+              <small>Eğitim &amp; Test</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item" data-go-screen="guide" data-nav-item="guide">
+            <span class="snav-orb orb-purple">🎛️</span>
+            <span class="snav-text">
+              <strong>Ses Rehberi</strong>
+              <small>FL Studio ADSR</small>
+            </span>
+          </button>
+        </nav>
+
+        <!-- Alt Kısım: Tema, Ayarlar ve Hakkında (Pop-up değil, doğrudan sidebar altında sabit) -->
+        <div class="sidebar-bottom-dock">
+          <div class="sidebar-section-label">SİSTEM &amp; GÖRÜNÜM</div>
+
+          <button type="button" class="sidebar-nav-item sidebar-util-item" data-go-screen="settings" data-nav-item="settings">
+            <span class="snav-orb orb-silver">⚙️</span>
+            <span class="snav-text">
+              <strong>Ayarlar</strong>
+              <small>Gelişmiş &amp; Harita</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-nav-item sidebar-util-item" data-go-screen="about" data-nav-item="about">
+            <span class="snav-orb orb-blue">ℹ️</span>
+            <span class="snav-text">
+              <strong>Hakkında</strong>
+              <small>Bilgi &amp; Kısayollar</small>
+            </span>
+          </button>
+
+          <button type="button" class="sidebar-theme-btn aero-card" id="sidebarThemeToggleBtn" title="Açık ve Koyu tema arasında geçiş yap">
+            <span class="theme-icon">🌓</span>
+            <span id="sidebarThemeText">Tema: Gündüz / Gece</span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- Sağ Ana Sahne: Aktif Alt Ekran Buraya Gelir -->
+      <div class="subscreen-main-stage">
+
+    <!-- ====================================================================
+         2. BÖLÜM EKRANI: SES YÜKLE (1. Adım: Girdi & Enstrüman Seçimi)
+         ==================================================================== -->
+    <section id="screen-upload" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Adım 1 / 3</span>
+          <h2>📂 Ses Yükle &amp; Enstrüman Seç</h2>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" id="goToStudioFromUploadBtn" class="btn-primary aero-gel-btn-green" data-go-screen="studio" disabled>
+            Devam: MIDI Stüdyoya Geç →
+          </button>
+        </div>
+      </header>
+
+      <div class="subscreen-body single-centered-body">
+        <div class="upload-wizard-card aero-glass">
+          <div class="wizard-guidance" id="uploadGuidanceText">
+            👇 <strong>1. Adım:</strong> Dönüştürmek istediğiniz ses dosyasını (Synth, Bass veya Davul stem'ini) aşağıdan seçin.
+          </div>
+
+          <!-- Big Glossy Upload Dropzone -->
+          <label for="audioUploadInput" class="upload-hero-dropzone aero-card" id="uploadDropzone" title="WAV veya MP3 formatındaki ses dosyanızı buraya sürükleyin veya tıklayıp seçin.">
+            <div class="upload-hero-orb">📂</div>
+            <h3 id="uploadFileName">WAV, MP3, FLAC veya OGG Dosyası Seçin</h3>
+            <p>Dosyanızı buraya sürükleyip bırakın veya bilgisayarınızdan seçmek için tıklayın</p>
+            <span class="btn-primary aero-gel-btn-green">Bilgisayardan Dosya Seç</span>
+            <input type="file" id="audioUploadInput" accept=".wav,.mp3,.flac,.ogg,audio/wav,audio/mpeg" hidden />
+          </label>
+
+          <!-- Instrument & Sensitivity Pre-Selection -->
+          <div class="upload-options-grid">
+            <!-- 1. Stem Type -->
+            <div class="aero-card">
+              <div class="control-label-row">
+                <label>Enstrüman Türü</label>
+                <div class="value-with-tip">
+                  <button type="button" class="btn-reset-setting" data-reset="stemType" title="Varsayılan ayara döndür (Synth / Melodi)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="Synth: Akor ve melodileri çoklu synth kanallarına ayırır. Bass: Bas frekanslarına odaklanır ve tekil (monofonik) nota dizisi çıkarır. Drums: Kick, Snare, Hi-Hat vuruşlarını tespit eder.">?</span>
+                </div>
+              </div>
+              <p class="card-helper-text">Yüklediğiniz ses kaydı hangi enstrümana ait?</p>
+              <div class="segmented-control aero-seg" id="stemTypeGroup">
+                <button type="button" class="seg-btn active" data-stem="synth">🎹 Synth / Melodi</button>
+                <button type="button" class="seg-btn" data-stem="bass">🎸 Bas (Bass)</button>
+                <button type="button" class="seg-btn" data-stem="drums">🥁 Davul (Drums)</button>
+              </div>
+            </div>
+
+            <!-- 2. Sensitivity Profile -->
+            <div class="aero-card">
+              <div class="control-label-row">
+                <label>Algılama Hassasiyeti</label>
+                <div class="value-with-tip">
+                  <button type="button" class="btn-reset-setting" data-reset="sensitivity" title="Varsayılan ayara döndür (Dengeli)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="Temiz: Sadece en güçlü, net notaları tutar. Dengeli: Varsayılan önerilen mod. Hassas: En kısık ve hızlı notaları bile yakalar.">?</span>
+                </div>
+              </div>
+              <p class="card-helper-text">Notalar ne kadar detaylı yakalansın?</p>
+              <div class="segmented-control aero-seg" id="sensitivityGroup">
+                <button type="button" class="seg-btn" data-profile="clean">✨ Temiz</button>
+                <button type="button" class="seg-btn active" data-profile="balanced">⚖️ Dengeli (Önerilen)</button>
+                <button type="button" class="seg-btn" data-profile="sensitive">🔍 Hassas</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Upload Status & Primary Next Step CTA -->
+          <div id="uploadResultBanner" class="upload-result-banner hidden">
+            <div class="upload-result-text">
+              <span class="result-check">✅</span>
+              <div>
+                <strong id="uploadResultTitle">Ses başarıyla analiz edildi!</strong>
+                <p id="uploadResultSub">Şimdi notaları görmek, dinlemek ve düzenlemek için MIDI Stüdyoya geçebilirsiniz.</p>
+              </div>
+            </div>
+            <button type="button" class="btn-primary aero-gel-btn-green btn-lg" data-go-screen="studio">
+              Sonuca Git (MIDI Stüdyoyu Aç) →
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         3. BÖLÜM EKRANI: MIDI STÜDYO (2. Adım: İşleme, Temizleme & Piano Roll)
+         ==================================================================== -->
+    <section id="screen-studio" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Adım 2 / 3</span>
+          <h2>🎹 MIDI Stüdyo &amp; Nota Düzenleme</h2>
+          <button type="button" class="btn-secondary btn-sm" data-go-screen="upload" title="Başka bir ses dosyası yükle">
+            📂 Dosya Değiştir
+          </button>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" id="goToExportFromStudioBtn" class="btn-primary aero-gel-btn-green" data-go-screen="export" disabled>
+            Devam: Dışa Aktar &amp; Kaydet →
+          </button>
+        </div>
+      </header>
+
+      <!-- Hidden Compatibility Nav Buttons (kept in DOM so legacy view-mode listeners never error) -->
+      <div class="hidden" aria-hidden="true">
+        <button type="button" class="view-tab active" data-view="split" id="tabSplitBtn"></button>
+        <button type="button" class="view-tab" data-view="pianoroll" id="tabPianoBtn"></button>
+        <button type="button" class="view-tab" data-view="trainer" id="tabTrainerBtn"></button>
+        <button type="button" class="view-tab" data-view="guide" id="tabGuideBtn"></button>
+      </div>
+
+      <main class="workspace">
+        <!-- Left Sidebar: Focused Cleanup, Synth Layers & Collapsible Advanced Settings -->
+        <aside class="controls-panel aero-glass">
+          <!-- Card A: Synth Separation & Multi-Select Listen -->
+          <div class="panel-section aero-card" id="synthCountGroup">
+            <div class="section-header">
+              <h2>🎹 Synth Katmanları &amp; Dinleme</h2>
+              <span class="section-hint">Anında Uygulanır</span>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label-row">
+                <label>Synth Sayısı (Kaç Katman Var?)</label>
+                <div class="value-with-tip">
+                  <button type="button" class="btn-reset-setting" data-reset="synthCount" title="Varsayılan ayara döndür (2 Synth)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="Tek bir ses dosyasındaki synth'leri K-Means ile 2 ila 4 ayrı kanala böler. Her kanal kendi rengiyle gösterilir.">?</span>
+                </div>
+              </div>
+              <div class="segmented-control aero-seg" id="synthCountButtons">
+                <button type="button" class="seg-btn" data-count="1">1</button>
+                <button type="button" class="seg-btn active" data-count="2">2 Synth</button>
+                <button type="button" class="seg-btn" data-count="3">3 Synth</button>
+                <button type="button" class="seg-btn" data-count="4">4 Synth</button>
+              </div>
+
+              <!-- Multi-Select Color-Coded Synth Listen -->
+              <div class="synth-solo-box" id="synthSoloBox">
+                <div class="control-label-row">
+                  <label>🎧 Katman Dinle (Çoklu Seçim)</label>
+                  <div class="value-with-tip">
+                    <button type="button" class="btn-reset-setting" data-reset="synthListen" title="Varsayılan ayara döndür (Tüm Katmanları Aç)">↺</button>
+                    <span class="tooltip-icon" data-tooltip="Birden fazla synth butonuna aynı anda basabilirsiniz! Hem Orijinal Ses (A) hem de MIDI (B) modunda sadece seçtiğiniz renkli katmanları duyarsınız.">?</span>
+                  </div>
+                </div>
+                <div class="segmented-control synth-solo-buttons aero-seg" id="synthSoloButtons">
+                  <button type="button" class="seg-btn solo-btn active" data-solo="all" id="soloAllBtn" title="Tüm synth katmanlarını aç">Tümü</button>
+                  <button type="button" class="seg-btn solo-btn solo-s0 active" data-solo="0" title="Synth 1 Aç/Kapat">
+                    <span class="synth-color-dot dot-s0"></span>1
+                  </button>
+                  <button type="button" class="seg-btn solo-btn solo-s1 active" data-solo="1" title="Synth 2 Aç/Kapat">
+                    <span class="synth-color-dot dot-s1"></span>2
+                  </button>
+                  <button type="button" class="seg-btn solo-btn solo-s2 hidden" data-solo="2" title="Synth 3 Aç/Kapat">
+                    <span class="synth-color-dot dot-s2"></span>3
+                  </button>
+                  <button type="button" class="seg-btn solo-btn solo-s3 hidden" data-solo="3" title="Synth 4 Aç/Kapat">
+                    <span class="synth-color-dot dot-s3"></span>4
+                  </button>
+                </div>
+                <div class="honest-note">
+                  💡 Notaya tıklayıp istediğiniz synth rengine elle de taşıyabilirsiniz.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card B: Note Cleanup & Timing -->
+          <div class="panel-section aero-card">
+            <div class="section-header">
+              <h2>🧹 Nota Temizleme &amp; Ritim</h2>
+            </div>
+
+            <!-- Min Note Length -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="minLengthSlider">Kısa Parazitleri Sil (Min Süre)</label>
+                <div class="value-with-tip">
+                  <span id="minLengthValue" class="control-val">60 ms</span>
+                  <button type="button" class="btn-reset-setting" data-reset="minLength" title="Varsayılan ayara döndür (60 ms)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="Sağa çektikçe çok kısa süreli parazit notalar elenir (grileşir). Hızlı arpejler varsa sola yaklaştırın.">?</span>
+                </div>
+              </div>
+              <input type="range" id="minLengthSlider" min="15" max="350" step="5" value="60" />
+            </div>
+
+            <!-- Min Velocity -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label for="minVelocitySlider">Hayalet Notaları Sil (Min Şiddet)</label>
+                <div class="value-with-tip">
+                  <span id="minVelocityValue" class="control-val">20</span>
+                  <button type="button" class="btn-reset-setting" data-reset="minVelocity" title="Varsayılan ayara döndür (20)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="Sağa çektikçe arka plandaki kısık yankı/gürültü notaları elenir (1–127 arası).">?</span>
+                </div>
+              </div>
+              <input type="range" id="minVelocitySlider" min="1" max="120" step="1" value="20" />
+            </div>
+
+            <!-- Quantize + Manual BPM -->
+            <div class="control-group">
+              <div class="control-label-row">
+                <label>Ritim Hizalama &amp; Tempo (BPM)</label>
+                <div class="value-with-tip">
+                  <button type="button" class="btn-reset-setting" data-reset="quantizeBpm" title="Varsayılan ayara döndür (Kapalı, 120 BPM)">↺</button>
+                  <span class="tooltip-icon" data-tooltip="1/16 veya 1/32 seçtiğinizde notalar BPM temposundaki ritim çizgilerine tam oturur.">?</span>
+                </div>
+              </div>
+              <div class="quantize-bpm-row">
+                <div class="segmented-control aero-seg quantize-seg" id="quantizeGroup">
+                  <button type="button" class="seg-btn active" data-quantize="off">Kapalı</button>
+                  <button type="button" class="seg-btn" data-quantize="1/16">1/16</button>
+                  <button type="button" class="seg-btn" data-quantize="1/32">1/32</button>
+                </div>
+                <div class="bpm-box" title="Şarkının BPM temposu">
+                  <label for="bpmInput">BPM</label>
+                  <input type="number" id="bpmInput" min="30" max="300" step="1" value="120" />
+                </div>
+              </div>
+            </div>
+
+            <div class="control-group checkbox-row">
+              <div class="control-label-row" style="width:100%;">
+                <label class="checkbox-label" for="mergeDuplicatesCheck">
+                  <input type="checkbox" id="mergeDuplicatesCheck" checked />
+                  <span>Bölünen Kopya Notaları Birleştir</span>
+                </label>
+                <button type="button" class="btn-reset-setting" data-reset="mergeDuplicates" title="Varsayılan ayara döndür (Açık)">↺</button>
+              </div>
+            </div>
+
+            <div class="control-group checkbox-row">
+              <div class="control-label-row" style="width:100%;">
+                <label class="checkbox-label" for="confidenceShadeCheck">
+                  <input type="checkbox" id="confidenceShadeCheck" checked />
+                  <span>Netlik Koyuluğu (Koyu = Net Nota)</span>
+                </label>
+                <button type="button" class="btn-reset-setting" data-reset="confidenceShade" title="Varsayılan ayara döndür (Açık)">↺</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Slot for Collapsible Advanced Settings (Default Closed) -->
+          <div id="studioAdvancedSlot">
+            <details class="panel-section aero-card advanced-details" id="advancedPanel">
+              <summary class="advanced-summary">
+                <span>⚙️ Gelişmiş Ayarlar (Eşik, Ağırlık &amp; Davul)</span>
+                <span class="adv-chevron">▾</span>
+              </summary>
+
+              <div class="advanced-body">
+                <div id="advPitchedSection" class="adv-sub">
+                  <div class="adv-sub-title">Algılama Eşikleri &amp; Frekans Sınırı</div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="onsetThreshSlider">Vuruş Başlangıç Eşiği (Onset)</label>
+                      <div class="value-with-tip">
+                        <span id="onsetThreshVal" class="control-val">0.50</span>
+                        <button type="button" class="btn-reset-setting" data-reset="onsetThresh" title="Varsayılan ayara döndür (0.50)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="onsetThreshSlider" min="0.15" max="0.85" step="0.05" value="0.50" />
+                  </div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="frameThreshSlider">Nota Uzatma Eşiği (Frame)</label>
+                      <div class="value-with-tip">
+                        <span id="frameThreshVal" class="control-val">0.30</span>
+                        <button type="button" class="btn-reset-setting" data-reset="frameThresh" title="Varsayılan ayara döndür (0.30)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="frameThreshSlider" min="0.10" max="0.75" step="0.05" value="0.30" />
+                  </div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label>Frekans Sınırı (Min – Max Hz)</label>
+                      <button type="button" class="btn-reset-setting" data-reset="freqRange" title="Varsayılan frekans sınırına döndür">↺</button>
+                    </div>
+                    <div class="freq-range-row">
+                      <div class="freq-input-wrap">
+                        <span>Min</span>
+                        <input type="number" id="minFreqInput" min="20" max="4000" step="5" value="27" />
+                      </div>
+                      <span class="freq-sep">—</span>
+                      <div class="freq-input-wrap">
+                        <span>Max</span>
+                        <input type="number" id="maxFreqInput" min="60" max="8000" step="10" value="4186" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="adv-sub-title">Synth Ayırma Ağırlıkları</div>
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="weightPitchSlider">Perde (Oktav) Ağırlığı</label>
+                      <div class="value-with-tip">
+                        <span id="weightPitchVal" class="control-val">1.5</span>
+                        <button type="button" class="btn-reset-setting" data-reset="weightPitch" title="Varsayılan ayara döndür (1.5)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="weightPitchSlider" min="0.2" max="3.0" step="0.1" value="1.5" />
+                  </div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="weightTimbreSlider">Ses Rengi (Tını) Ağırlığı</label>
+                      <div class="value-with-tip">
+                        <span id="weightTimbreVal" class="control-val">1.0</span>
+                        <button type="button" class="btn-reset-setting" data-reset="weightTimbre" title="Varsayılan ayara döndür (1.0)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="weightTimbreSlider" min="0.2" max="3.0" step="0.1" value="1.0" />
+                  </div>
+
+                  <div class="control-group checkbox-row">
+                    <div class="control-label-row" style="width:100%;">
+                      <label class="checkbox-label" for="bandSplitCheck">
+                        <input type="checkbox" id="bandSplitCheck" />
+                        <span>Deneysel: Bas/Orta/Tiz Frekans Bölme</span>
+                      </label>
+                      <button type="button" class="btn-reset-setting" data-reset="bandSplit" title="Varsayılan ayara döndür (Kapalı)">↺</button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Drum Onset Parameters & GM Drum Map -->
+                <div id="advDrumsSection" class="adv-sub hidden">
+                  <div class="adv-sub-title">Davul Hassasiyeti &amp; Kanal 10 Haritası</div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="drumDeltaSlider">Vuruş Hassasiyeti (Delta)</label>
+                      <div class="value-with-tip">
+                        <span id="drumDeltaVal" class="control-val">0.07</span>
+                        <button type="button" class="btn-reset-setting" data-reset="drumDelta" title="Varsayılan ayara döndür (0.07)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="drumDeltaSlider" min="0.02" max="0.25" step="0.01" value="0.07" />
+                  </div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label for="drumWaitSlider">Bekleme Süresi (Wait)</label>
+                      <div class="value-with-tip">
+                        <span id="drumWaitVal" class="control-val">3</span>
+                        <button type="button" class="btn-reset-setting" data-reset="drumWait" title="Varsayılan ayara döndür (3)">↺</button>
+                      </div>
+                    </div>
+                    <input type="range" id="drumWaitSlider" min="1" max="12" step="1" value="3" />
+                  </div>
+
+                  <div class="control-group">
+                    <div class="control-label-row">
+                      <label>Pencere Genişliği (Pre / Post Max)</label>
+                      <button type="button" class="btn-reset-setting" data-reset="drumPrePost" title="Varsayılan ayara döndür (3 / 3)">↺</button>
+                    </div>
+                    <div class="freq-range-row">
+                      <div class="freq-input-wrap">
+                        <span>Pre-Max</span>
+                        <input type="number" id="drumPreMaxInput" min="1" max="15" value="3" />
+                      </div>
+                      <div class="freq-input-wrap">
+                        <span>Post-Max</span>
+                        <input type="number" id="drumPostMaxInput" min="1" max="15" value="3" />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="drum-reassign-row">
+                    <select id="reassignFromSelect" class="select-sm">
+                      <option value="kick">Kick</option>
+                      <option value="snare">Snare</option>
+                      <option value="clap">Clap</option>
+                      <option value="closed_hat">Closed Hat</option>
+                      <option value="open_hat">Open Hat</option>
+                      <option value="tom_mid">Tom</option>
+                      <option value="crash">Crash</option>
+                      <option value="ride">Ride</option>
+                    </select>
+                    <span>➔</span>
+                    <select id="reassignToSelect" class="select-sm">
+                      <option value="snare">Snare</option>
+                      <option value="kick">Kick</option>
+                      <option value="clap">Clap</option>
+                      <option value="closed_hat">Closed Hat</option>
+                      <option value="open_hat">Open Hat</option>
+                      <option value="tom_mid">Tom</option>
+                      <option value="crash">Crash</option>
+                      <option value="ride">Ride</option>
+                    </select>
+                    <button type="button" id="reassignRowBtn" class="btn-secondary btn-sm">Satırı Taşı</button>
+                  </div>
+
+                  <div id="drumMapEditorGrid" class="drum-map-grid"></div>
+                  <button type="button" id="saveDrumMapBtn" class="btn-secondary btn-sm full-width">💾 Davul Haritasını Kaydet</button>
+                </div>
+              </div>
+            </details>
+          </div>
+        </aside>
+
+        <!-- Right Main Area: Piano Roll + Frutiger Paradise Bottom Player Dock -->
+        <section class="piano-roll-area" id="mainRightArea">
+          <!-- Floating Selection Action Bar -->
+          <div id="selectionActionBar" class="selection-action-bar hidden">
+            <span id="selectionInfoText">1 nota seçildi</span>
+            <div class="sel-actions" id="selClusterMoveGroup">
+              <span class="sel-label">Katmana Taşı:</span>
+              <button type="button" class="btn-sel-move s0" data-move-cluster="0">Synth 1</button>
+              <button type="button" class="btn-sel-move s1" data-move-cluster="1">Synth 2</button>
+              <button type="button" class="btn-sel-move s2" data-move-cluster="2">Synth 3</button>
+              <button type="button" class="btn-sel-move s3" data-move-cluster="3">Synth 4</button>
+            </div>
+            <button type="button" id="analyzeSelectedNoteBtn" class="btn-analyze-note">
+              🔍 Bu Notayı Analiz Et (Ses Rehberi)
+            </button>
+            <button type="button" id="clearSelectionBtn" class="btn-sel-close" title="Seçimi Temizle">✕</button>
+          </div>
+
+          <!-- Piano Roll Host Slot inside Studio -->
+          <div class="split-content" id="splitContent">
+            <div id="studioCanvasSlot" class="canvas-slot">
+              <div class="canvas-wrapper" id="canvasWrapper">
+                <canvas id="pianoRollCanvas"></canvas>
+
+                <!-- Active Trainer Highlight Banner on Piano Roll -->
+                <div id="pianoRollTrainerBanner" class="pr-trainer-banner hidden">
+                  <span id="prTrainerBannerText">🎓 Piano Roll'da Gösteriliyor: C Majör (Do - Mi - Sol)</span>
+                  <button type="button" id="clearPrTrainerBtn" class="btn-sm-clear">Gizle ✕</button>
+                </div>
+
+                <!-- Empty State Overlay -->
+                <div id="emptyStateOverlay" class="empty-overlay">
+                  <div class="empty-card aero-glass">
+                    <div class="empty-icon">📂</div>
+                    <h3>Henüz Bir Ses Dosyası Yüklenmedi</h3>
+                    <p>Notaları görmek ve düzenlemek için önce bir ses dosyası seçin veya <strong>Akor &amp; Kulak Öğretici</strong> ekranına geçin.</p>
+                    <div class="empty-quick-actions">
+                      <button type="button" class="btn-primary aero-gel-btn-green" data-go-screen="upload">
+                        📂 1. Adım: Ses Dosyası Yükle
+                      </button>
+                      <button type="button" id="openTrainerFromEmptyBtn" class="btn-secondary">
+                        🎓 Akor &amp; Kulak Öğreticiyi Aç
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Loading Overlay -->
+                <div id="loadingOverlay" class="empty-overlay hidden">
+                  <div class="empty-card aero-glass loading-card">
+                    <div class="spinner"></div>
+                    <h3 id="loadingTitle">Ses Analiz Ediliyor...</h3>
+                    <p>Notalar ve vuruşlar çıkarılıyor, lütfen bekleyin.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Frutiger Paradise Style Bottom Glass Player Dock -->
+          <div class="transport-bar aero-glass">
+            <div class="transport-left">
+              <button type="button" id="playPauseBtn" class="btn-transport aero-play-orb" disabled title="Oynat / Duraklat (Kısayol: Space)">
+                <span id="playPauseIcon">▶</span> <span id="playPauseText">Oynat</span>
+              </button>
+              <button type="button" id="stopBtn" class="btn-transport btn-icon" disabled title="Başa Sar ve Durdur">⏹</button>
+              <button type="button" id="loopToggleBtn" class="btn-transport" disabled title="Döngü (Loop) Modunu Aç/Kapat (Kısayol: L)">
+                🔁 Döngü: <span id="loopStatusText">Off</span>
+              </button>
+
+              <div class="time-readout">
+                <span id="currentTimeText">00:00.0</span>
+                <span class="time-sep">/</span>
+                <span id="totalTimeText">00:00.0</span>
+              </div>
+            </div>
+
+            <!-- Center: A/B Player Toggle -->
+            <div class="transport-center">
+              <div class="ab-toggle-wrap" title="Tek tıkla Orijinal Ses (A) ile MIDI Sentezleyici (B) arasında geçiş yapın.">
+                <span class="ab-label">Dinleme:</span>
+                <button type="button" id="abToggleBtn" class="ab-toggle-btn" disabled>
+                  <span class="ab-pill active" id="abPillA">🔊 A: Orijinal Ses</span>
+                  <span class="ab-pill" id="abPillB">🎹 B: MIDI Ses</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right: Live Note Counter + Spectrogram & Zoom Controls -->
+            <div class="transport-right">
+              <div class="note-counter-badge" id="noteCounterBadge">
+                <span class="kept-dot"></span>
+                <strong id="keptCountText">0 kept</strong>
+                <span class="counter-slash">/</span>
+                <span class="removed-dot"></span>
+                <span id="removedCountText">0 removed</span>
+              </div>
+
+              <button type="button" id="specToggleBtn" class="btn-tool active" title="Spektrogramı arka planda göster/gizle">
+                🌈 Dalga İzi
+              </button>
+
+              <div class="zoom-controls">
+                <button type="button" id="zoomOutBtn" class="btn-tool btn-sm" title="Uzaklaştır (-)">−</button>
+                <button type="button" id="zoomInBtn" class="btn-tool btn-sm" title="Yakınlaştır (+)">+</button>
+                <button type="button" id="zoomFitBtn" class="btn-tool btn-sm" title="Ekrana Sığdır (Kısayol: Z)">Sığdır</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Legend Bar -->
+          <div class="piano-roll-footer aero-glass">
+            <div class="legend-items">
+              <span class="legend-item"><span class="swatch swatch-s0"></span> Synth 1</span>
+              <span class="legend-item"><span class="swatch swatch-s1"></span> Synth 2</span>
+              <span class="legend-item"><span class="swatch swatch-s2"></span> Synth 3</span>
+              <span class="legend-item"><span class="swatch swatch-s3"></span> Synth 4</span>
+              <span class="legend-item"><span class="swatch swatch-trainer"></span> 🎓 Öğretici Nota</span>
+              <span class="legend-item"><span class="swatch swatch-removed"></span> Elenen (Gri)</span>
+            </div>
+            <div class="footer-shortcuts">
+              <span><strong>İpucu:</strong> Notaya Tıkla veya <kbd>Alt+Sürükle</kbd> = Seç · <kbd>Space</kbd> Oynat · <kbd>L</kbd> Döngü · <kbd>Z</kbd> Sığdır</span>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <!-- ====================================================================
+         4. BÖLÜM EKRANI: DIŞA AKTAR & KAYDET (3. Adım: Sonuç & Çıktı)
+         ==================================================================== -->
+    <section id="screen-export" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Adım 3 / 3</span>
+          <h2>💾 MIDI Dışa Aktar &amp; FL Studio'ya Kaydet</h2>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" class="btn-secondary" data-go-screen="studio">
+            ← MIDI Stüdyoya Dön
+          </button>
+          <button type="button" class="btn-primary aero-gel-btn" data-go-screen="guide">
+            🎛️ Ses Rehberine Git →
+          </button>
+        </div>
+      </header>
+
+      <div class="subscreen-body single-centered-body">
+        <div class="export-wizard-card aero-glass">
+          <div class="wizard-guidance" id="exportGuidanceText">
+            ✨ Düzenlediğiniz MIDI notalarını bilgisayarınıza indirebilir, doğrudan FL Studio içine sürükleyebilir veya sabit klasöre kaydedebilirsiniz.
+          </div>
+
+          <div class="export-cards-grid">
+            <!-- Primary Download & Drag Card -->
+            <div class="aero-card export-box-card">
+              <h3>1. Hızlı İndir veya FL Studio'ya Sürükle</h3>
+              <p class="card-helper-text">Tek bir birleşik MIDI dosyası indirin veya her synth katmanını ayrı dosya olarak (.zip) alın.</p>
+
+              <!-- Primary CTA on Export Screen -->
+              <button type="button" id="exportMidiBtn" class="btn-primary aero-gel-btn-green btn-lg full-width" disabled>
+                💾 MIDI Dosyasını İndir (.mid)
+              </button>
+
+              <button type="button" id="exportZipBtn" class="btn-secondary full-width" disabled title="Her Synth katmanını ayrı .mid dosyası olarak .zip içinde indirir">
+                📦 Synth Katmanlarını Ayrı İndir (.zip)
+              </button>
+
+              <!-- Chrome DownloadURL Drag-and-Drop Chip -->
+              <div id="dragMidiChip" class="drag-midi-chip disabled" draggable="false" title="Bu parlak kutuyu farenizle tutup doğrudan FL Studio içine veya Masaüstüne sürükleyip bırakın!">
+                <span class="drag-handle-icon">💠</span>
+                <div class="drag-chip-text">
+                  <strong>FL Studio'ya Sürükle &amp; Bırak</strong>
+                  <small id="dragChipFilename">Önce bir ses dosyası yükleyin</small>
+                </div>
+              </div>
+            </div>
+
+            <!-- Save to Output Folder Card -->
+            <div class="aero-card export-box-card">
+              <h3>2. Bilgisayardaki Klasöre Doğrudan Kaydet</h3>
+              <p class="card-helper-text">Belirlediğiniz proje klasörüne tek tıkla kaydedin.</p>
+
+              <div class="folder-save-box">
+                <label for="outputFolderInput" class="folder-label">Hedef Klasör Yolu:</label>
+                <div class="folder-input-row">
+                  <input type="text" id="outputFolderInput" placeholder="C:\Users\...\output" title="Çıktı klasörü" />
+                  <button type="button" id="browseFolderBtn" class="btn-secondary btn-sm">📁 Klasör Seç</button>
+                </div>
+                <button type="button" id="saveToFolderBtn" class="btn-primary aero-gel-btn full-width" disabled>
+                  📥 Klasöre Kaydet
+                </button>
+                <div id="saveFolderStatus" class="save-folder-status"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         5. BÖLÜM EKRANI: AKOR & KULAK ÖĞRETİCİ
+         ==================================================================== -->
+    <section id="screen-trainer" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Eğitim Stüdyosu</span>
+          <h2>🎓 Akor &amp; Nota Öğretici — Kulak &amp; Piano Roll Eğitimi</h2>
+        </div>
+        <div class="subscreen-actions">
+          <div class="detected-key-badge" id="detectedKeyBadge">
+            🎼 Algılanan Gam / Ton: <strong>Henüz ses yüklenmedi</strong>
+          </div>
+        </div>
+      </header>
+
+      <div class="subscreen-body trainer-screen-body">
+        <!-- Live Piano Roll Slot inside Trainer (Canvas moves here automatically when Trainer is open!) -->
+        <div id="trainerCanvasSlot" class="trainer-canvas-slot"></div>
+
+        <section class="trainer-panel aero-glass" id="trainerPanel">
+          <div class="trainer-grid">
+            <!-- Column A: Interactive Chord & Scale Builder + Piano Roll Visualizer -->
+            <div class="trainer-card aero-card">
+              <div class="trainer-card-title">
+                <span>🎹 1. İnteraktif Akor &amp; Nota Keşfedici (Piano Roll'da Göster)</span>
+              </div>
+
+              <div class="chord-picker-row">
+                <div class="picker-col">
+                  <label>Kök Nota (Başlangıç Sesi):</label>
+                  <div class="root-note-buttons" id="trainerRootButtons">
+                    <button type="button" class="root-btn active" data-root="0">C<small>Do</small></button>
+                    <button type="button" class="root-btn" data-root="1">C#<small>Do#</small></button>
+                    <button type="button" class="root-btn" data-root="2">D<small>Re</small></button>
+                    <button type="button" class="root-btn" data-root="3">D#<small>Re#</small></button>
+                    <button type="button" class="root-btn" data-root="4">E<small>Mi</small></button>
+                    <button type="button" class="root-btn" data-root="5">F<small>Fa</small></button>
+                    <button type="button" class="root-btn" data-root="6">F#<small>Fa#</small></button>
+                    <button type="button" class="root-btn" data-root="7">G<small>Sol</small></button>
+                    <button type="button" class="root-btn" data-root="8">G#<small>Sol#</small></button>
+                    <button type="button" class="root-btn" data-root="9">A<small>La</small></button>
+                    <button type="button" class="root-btn" data-root="10">A#<small>La#</small></button>
+                    <button type="button" class="root-btn" data-root="11">B<small>Si</small></button>
+                  </div>
+                </div>
+
+                <div class="picker-col">
+                  <label>Akor Türü ve Duygusu:</label>
+                  <div class="chord-type-buttons" id="trainerTypeButtons">
+                    <button type="button" class="ctype-btn active" data-ctype="major">☀️ Majör (Mutlu/Parlak)</button>
+                    <button type="button" class="ctype-btn" data-ctype="minor">🌧️ Minör (Duygusal/Hüzünlü)</button>
+                    <button type="button" class="ctype-btn" data-ctype="maj7">✨ Maj7 (Rüya Gibi/Jazzy)</button>
+                    <button type="button" class="ctype-btn" data-ctype="min7">🌙 Min7 (Lo-Fi/Yumuşak)</button>
+                    <button type="button" class="ctype-btn" data-ctype="dom7">⚡ Dom7 (Gerilimli/Çözülen)</button>
+                    <button type="button" class="ctype-btn" data-ctype="sus4">🌊 Sus4 (Asılı/Modern)</button>
+                    <button type="button" class="ctype-btn" data-ctype="sus2">🍃 Sus2 (Ferah/Açık)</button>
+                    <button type="button" class="ctype-btn" data-ctype="power">🔥 Power 5th (Güçlü Bas/Synth)</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Visual Formula & Explanation Box -->
+              <div class="chord-formula-box" id="chordFormulaBox">
+                <div class="formula-top">
+                  <strong id="chordTitleText">C Majör (Do Majör)</strong>
+                  <span id="chordNotesBadges" class="chord-notes-badges">C4 (Do) · E4 (Mi) · G4 (Sol)</span>
+                </div>
+                <p id="chordRecipeText" class="chord-recipe-text">
+                  <strong>Piano Roll'da Nasıl Yazılır?</strong> Kök notaya (C4) bir nota koyun, <strong>+4 kutu (yarım ses)</strong> yukarı çıkıp E4'ü koyun, ardından <strong>+3 kutu</strong> daha çıkıp G4'ü koyun (Formül: 0 – 4 – 7).
+                </p>
+              </div>
+
+              <!-- Interactive 2-Octave Aero Glossy Mini Keyboard -->
+              <div class="mini-keyboard-wrap">
+                <div class="mini-keyboard" id="trainerMiniKeyboard"></div>
+              </div>
+
+              <!-- Play & Show on Main Piano Roll Buttons -->
+              <div class="trainer-action-row">
+                <button type="button" id="playChordBlockBtn" class="btn-primary aero-gel-btn-green">
+                  🔊 Akoru Dinle (Blok)
+                </button>
+                <button type="button" id="playChordArpBtn" class="btn-secondary">
+                  🎶 Tek Tek Dinle (Arpej)
+                </button>
+                <button type="button" id="showChordOnPrBtn" class="btn-secondary">
+                  🎹 Yukarıdaki Piano Roll'da Göster!
+                </button>
+              </div>
+            </div>
+
+            <!-- Column B: Stem's Detected Chords + Ear Training Quiz -->
+            <div class="trainer-col-right">
+              <!-- Detected Chords from Uploaded Stem -->
+              <div class="trainer-card aero-card">
+                <div class="trainer-card-title">
+                  <span>🎵 2. Yüklenen Şarkıdaki Akorlar (Tıkla &amp; Piano Roll'da Gör)</span>
+                </div>
+                <div id="stemChordsTimeline" class="stem-chords-timeline">
+                  <span class="muted-hint">Bir ses dosyası yüklediğinizde şarkıdaki akor yürüyüşü zaman sırasıyla burada listelenir. Üzerine tıkladığınız akor hem çalar hem de Piano Roll'da parlar!</span>
+                </div>
+              </div>
+
+              <!-- Interactive Ear Training Game (Kulak Eğitimi Testi) -->
+              <div class="trainer-card aero-card ear-quiz-card">
+                <div class="trainer-card-title">
+                  <span>👂 3. İnteraktif Kulak Eğitimi (Kulağını Test Et!)</span>
+                  <span id="quizScoreBadge" class="quiz-score-badge">Skor: 0 / 0 (Seri: 0 🔥)</span>
+                </div>
+
+                <div class="quiz-mode-row">
+                  <div class="segmented-control aero-seg" id="quizModeGroup">
+                    <button type="button" class="seg-btn active" data-qmode="chord">Akor Duygusu Bul (Majör/Minör/7th)</button>
+                    <button type="button" class="seg-btn" data-qmode="note">Tek Nota Bul (Do–Si Kulak Testi)</button>
+                  </div>
+                </div>
+
+                <div class="quiz-controls-row">
+                  <button type="button" id="quizNewQuestionBtn" class="btn-primary aero-gel-btn-green">
+                    🎲 Yeni Soru Çal
+                  </button>
+                  <button type="button" id="quizReplayBtn" class="btn-secondary" disabled>
+                    🔁 Tekrar Dinle
+                  </button>
+                  <button type="button" id="quizHintPrBtn" class="btn-secondary" disabled title="Cevabı yukarıdaki Piano Roll ve klavyede göster">
+                    👁️ Piano Roll'da Göster (İpucu)
+                  </button>
+                </div>
+
+                <div id="quizQuestionPrompt" class="quiz-prompt">
+                  Başlamak için <strong>"🎲 Yeni Soru Çal"</strong> butonuna basın!
+                </div>
+
+                <div id="quizOptionsGrid" class="quiz-options-grid"></div>
+                <div id="quizFeedbackBox" class="quiz-feedback hidden"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         6. BÖLÜM EKRANI: FL STUDIO SES TASARIMI REHBERİ
+         ==================================================================== -->
+    <section id="screen-guide" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Ses Tasarımı</span>
+          <h2>🎛️ FL Studio Ses Tasarımı &amp; Prodüksiyon Rehberi</h2>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" class="btn-secondary" data-go-screen="studio">
+            ← MIDI Stüdyoya Dön
+          </button>
+          <button type="button" class="btn-primary aero-gel-btn-green" data-go-screen="export">
+            💾 MIDI Dışa Aktar →
+          </button>
+        </div>
+      </header>
+
+      <div class="subscreen-body">
+        <div class="production-guide-panel aero-glass" id="productionGuidePanel">
+          <div class="guide-header">
+            <div>
+              <h2>🎛️ Sinyal Analizinden Hesaplanan FL Studio Eklenti &amp; ADSR Kartları</h2>
+              <p class="guide-sub">Yüklediğiniz sesteki her katman için önerilen FL Studio eklentisi, dalga şekli, filtre ve zarf (ADSR) ayarları</p>
+            </div>
+            <span id="drumModelStatusBadge" class="drum-status-note hidden"></span>
+          </div>
+
+          <div id="effectsWarningBanner" class="effects-warning-banner">
+            ⚠️ <strong>Efekt Uyarısı:</strong> Ses kaydı içinde basılı olan Reverb (Yankı), Delay veya Chorus efektleri sönümlenme (Decay/Release) ve Unison tahminlerini etkileyebilir.
+          </div>
+
+          <!-- Recreation Cards Grid -->
+          <div id="recreationCardsContainer" class="recreation-cards-grid">
+            <div class="guide-empty">Bir ses dosyası yüklediğinizde her Synth katmanı, Bass veya Davul elemanı için adım adım FL Studio yeniden üretim kartları burada görünecektir.</div>
+          </div>
+
+          <!-- Step-by-Step Checklist -->
+          <div class="checklist-card aero-card">
+            <h3>✅ FL Studio Adım Adım Uygulama Kontrol Listesi</h3>
+            <div class="checklist-items" id="flChecklist">
+              <label class="checklist-item">
+                <input type="checkbox" data-step="1" />
+                <span><strong>1. MIDI'yi Aktar:</strong> Dışa Aktar ekranından MIDI dosyanızı FL Studio Channel Rack'e sürükleyin veya <em>Ayrı .mid (.zip)</em> indirip her katmanı ayrı kanala bırakın.</span>
+              </label>
+              <label class="checklist-item">
+                <input type="checkbox" data-step="2" />
+                <span><strong>2. Sesleri Kur:</strong> Yukarıdaki kartlarda önerilen FL Studio eklentisini (<em>3x Osc, Sytrus, Harmless, BassDrum, FPC</em>) açın ve Dalga Şekli, Cutoff ve ADSR düğmelerini karttaki değerlere getirin.</span>
+              </label>
+              <label class="checklist-item">
+                <input type="checkbox" data-step="3" />
+                <span><strong>3. A/B Karşılaştırması Yap:</strong> MIDI Stüdyo ekranındaki <em>Katman Dinle (1–4)</em> ve <em>Dinleme Modu (A/B)</em> butonlarıyla her katmanı orijinal sesle karşılaştırın.</span>
+              </label>
+              <label class="checklist-item">
+                <input type="checkbox" data-step="4" />
+                <span><strong>4. Kulakla İnce Ayar Yap:</strong> Filtre kesim frekansını (Cutoff), Unison/Detune miktarını ve Reverb/Delay efektlerini kulağınıza göre tamamlayın.</span>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         7. BÖLÜM EKRANI: AYARLAR
+         ==================================================================== -->
+    <section id="screen-settings" class="app-screen hidden">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Yapılandırma</span>
+          <h2>⚙️ Uygulama Ayarları &amp; Gelişmiş Seçenekler</h2>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" class="btn-primary aero-gel-btn-green" data-go-screen="studio">
+            🎹 MIDI Stüdyoya Geç →
+          </button>
+        </div>
+      </header>
+
+      <div class="subscreen-body single-centered-body">
+        <div class="settings-grid">
+          <div class="aero-glass settings-card">
+            <h3>🎨 Görünüm &amp; Tema</h3>
+            <p class="card-helper-text">Frutiger Paradise (Güneşli Gökyüzü &amp; Çayır) veya Koyu Aero Gece teması arasında geçiş yapın.</p>
+            <button type="button" id="settingsThemeToggleBtn" class="btn-primary aero-gel-btn">
+              🌓 Açık / Koyu Tema Değiştir
+            </button>
+
+            <h3 style="margin-top:14px;">📂 Varsayılan Çıktı Klasörü</h3>
+            <p class="card-helper-text">Dışa Aktar ekranından seçtiğiniz klasör otomatik olarak kaydedilir ve bir sonraki açılışta hatırlanır.</p>
+          </div>
+
+          <!-- Slot where #advancedPanel is also accessible when user visits Settings -->
+          <div class="aero-glass settings-card" id="settingsAdvancedSlot"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         8. BÖLÜM EKRANI: HAKKINDA & KISAYOLLAR (Pop-up değil, tam alt ekran)
+         ==================================================================== -->
+    <section id="screen-about" class="app-screen hidden" id-legacy="aboutModal">
+      <header class="subscreen-header aero-glass">
+        <button type="button" class="btn-back-hub aero-gel-btn" data-go-screen="hub">
+          ← Ana Menü
+        </button>
+        <div class="subscreen-title-group">
+          <span class="step-pill">Bilgi &amp; Rehber</span>
+          <h2>ℹ️ Stem-to-MIDI Studio Hakkında &amp; Kısayollar</h2>
+        </div>
+        <div class="subscreen-actions">
+          <button type="button" id="closeAboutModalBtn" class="btn-primary aero-gel-btn-green" data-go-screen="studio">
+            🎹 MIDI Stüdyoya Geç →
+          </button>
+        </div>
+      </header>
+
+      <div class="subscreen-body single-centered-body">
+        <div class="settings-grid" id="aboutModal">
+          <div class="aero-glass settings-card">
+            <h3>🫧 Uygulama Hakkında</h3>
+            <p class="card-helper-text" style="font-size:13px;line-height:1.6;">
+              <strong>Stem-to-MIDI Studio (Frutiger Aero Edition)</strong>, WAV, MP3, FLAC ve OGG ses dosyalarını (Synth, Bass, Drums) %100 yerel olarak MIDI notalarına dönüştürür.
+              Çoklu synth katmanlarını (1–4 katman) spektral tını ve perde analizine göre ayırır, hem orijinal ses hem MIDI üzerinde tekli/çoklu katman dinleme imkanı sunar, interaktif akustik piyano ile akor/kulak eğitimi verir ve FL Studio için ses tasarımı (ADSR, filtre, eklenti) parametrelerini üretir.
+            </p>
+          </div>
+
+          <div class="aero-glass settings-card">
+            <h3>⌨️ Klavye &amp; Fare Kısayolları</h3>
+            <ul class="shortcuts-list">
+              <li><kbd>Space</kbd> Oynat / Duraklat</li>
+              <li><kbd>L</kbd> Döngü (Loop A–B) Aç / Kapat</li>
+              <li><kbd>Z</kbd> Tüm Notaları Ekrana Sığdır</li>
+              <li><kbd>Fare Tekerleği</kbd> Yatay (Zaman) Yakınlaştır / Uzaklaştır</li>
+              <li><kbd>Shift + Tekerlek</kbd> Dikey (Nota) Yakınlaştır / Uzaklaştır</li>
+              <li><kbd>Alt + Sürükle</kbd> Kutu Seçimi (Çoklu Nota Seç)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+      </div><!-- /.subscreen-main-stage -->
+    </div><!-- /#subscreenLayout -->
+
+    <!-- Hidden Audio Element for Master Clock & Stem Playback -->
+    <audio id="stemAudio" crossorigin="anonymous" preload="auto"></audio>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
